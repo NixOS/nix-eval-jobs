@@ -526,7 +526,8 @@ auto makeCacheStatusResolver(const MyArgs &args, nix::Sync<JobMap> &jobs)
     auto store = nix::openStore();
     return std::optional<CacheStatusResolver>(
         std::in_place, nix_eval_jobs::openEvalStore(args.evalStoreUrl, store),
-        store, [&jobs](const Response &response) -> void {
+        store, args.shallowCacheStatus,
+        [&jobs](const Response &response) -> void {
             emitResponse(jobs, response);
         });
 }
@@ -539,6 +540,7 @@ void validateIncompatibleFlags(const MyArgs &args) {
     const std::vector<std::pair<bool, std::string_view>> flagChecks = {
         {args.showInputDrvs, "--show-input-drvs"},
         {args.checkCacheStatus, "--check-cache-status"},
+        {args.shallowCacheStatus, "--shallow-cache-status"},
         {args.constituents, "--constituents"}};
 
     std::string incompatibleFlags;

@@ -38,9 +38,9 @@ void sortPaths(std::vector<nix::StorePath> &paths) {
 
 CacheStatusResolver::CacheStatusResolver(nix::ref<nix::Store> evalStore,
                                          nix::ref<nix::Store> buildStore,
-                                         Sink sink)
+                                         bool shallowCacheStatus, Sink sink)
     : evalStore(std::move(evalStore)), buildStore(std::move(buildStore)),
-      sink(std::move(sink)) {
+      shallowCacheStatus(shallowCacheStatus), sink(std::move(sink)) {
     worker = std::thread([this]() -> void { run(); });
 }
 
@@ -325,6 +325,11 @@ auto CacheStatusResolver::tryResolve(Drv &drv) -> bool {
                                   : Drv::CacheStatus::Cached;
             return true;
         }
+    }
+
+    if (shallowCacheStatus) {
+        drv.cacheStatus = Drv::CacheStatus::NotBuilt;
+        return true;
     }
 
     /* Slow path: Something needs building.
