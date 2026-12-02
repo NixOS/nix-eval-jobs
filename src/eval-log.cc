@@ -24,7 +24,7 @@ auto EvalLogCapture::install() -> EvalLogCapture & {
 auto EvalLogCapture::take() -> Logs { return std::exchange(logs, {}); }
 
 /* builtins.trace → printError("trace: …") */
-void EvalLogCapture::log(nix::Verbosity lvl, std::string_view msg) {
+void EvalLogCapture::log(nix::Verbosity lvl, std::string_view msg) noexcept {
     auto plain = nix::filterANSIEscapes(msg, true);
     if (plain.starts_with(TRACE_PREFIX)) {
         logs.traces.push_back(plain.substr(TRACE_PREFIX.size()));
@@ -33,7 +33,7 @@ void EvalLogCapture::log(nix::Verbosity lvl, std::string_view msg) {
 }
 
 /* builtins.warn → logWarning(ErrorInfo{lvlWarn, …}) */
-void EvalLogCapture::logEI(const nix::ErrorInfo &info) {
+void EvalLogCapture::logEI(const nix::ErrorInfo &info) noexcept {
     if (info.level == nix::lvlWarn) {
         logs.warnings.push_back(nix::filterANSIEscapes(info.msg.str(), true));
     }
@@ -41,7 +41,7 @@ void EvalLogCapture::logEI(const nix::ErrorInfo &info) {
 }
 
 /* nix::warn(), e.g. deprecated settings or impure fetches */
-void EvalLogCapture::warn(const std::string &msg) {
+void EvalLogCapture::warn(const std::string &msg) noexcept {
     logs.warnings.push_back(nix::filterANSIEscapes(msg, true));
     inner->warn(msg);
 }

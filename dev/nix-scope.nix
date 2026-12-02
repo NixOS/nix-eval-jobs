@@ -15,7 +15,6 @@ let
       super = import (nix + "/packaging/dependencies.nix") {
         inherit pkgs;
         inherit (pkgs) stdenv;
-        inputs = { };
       } scope;
     in
     super

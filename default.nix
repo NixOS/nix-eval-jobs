@@ -6,7 +6,8 @@
 }:
 
 let
-  revision = "4";
+  boost = (nixComponents.callPackage ({ boost }: boost) { });
+  revision = "0";
 in
 stdenv.mkDerivation {
   pname = "nix-eval-jobs";

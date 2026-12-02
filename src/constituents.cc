@@ -116,8 +116,9 @@ void addConstituents(nlohmann::json &job, nix::Derivation &drv,
             std::string(jobs.find(childJobName)->second["drvPath"]));
         auto childDrv = store->readDerivation(childDrvPath);
         job["constituents"].push_back(store->printStorePath(childDrvPath));
-        drv.inputDrvs.map[childDrvPath].value = {
-            childDrv.outputs.begin()->first};
+        drv.inputs.insert(
+            nix::SingleDerivedPathBuilt(makeConstantStorePathRef(childDrvPath),
+                                        childDrv.outputs.begin()->first));
     }
 }
 
@@ -134,7 +135,7 @@ void rewriteAndRegisterDrv(nlohmann::json &job, nix::Derivation &drv,
             drv.env[name] = "";
         }
     }
-    drv.fillInOutputPaths(*store);
+    fillInOutputPaths(drv, *store);
 
     auto newDrvPath = store->writeDerivation(drv);
     if (newDrvPath == drvPath) {

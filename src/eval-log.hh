@@ -31,19 +31,20 @@ class EvalLogCapture : public nix::Logger {
     void pause() override { inner->pause(); }
     void resume() override { inner->resume(); }
     auto isVerbose() -> bool override { return inner->isVerbose(); }
-    void log(nix::Verbosity lvl, std::string_view msg) override;
-    void logEI(const nix::ErrorInfo &info) override;
-    void warn(const std::string &msg) override;
+    void log(nix::Verbosity lvl, std::string_view msg) noexcept override;
+    void logEI(const nix::ErrorInfo &info) noexcept override;
+    void warn(const std::string &msg) noexcept override;
     void startActivity(nix::ActivityId act, nix::Verbosity lvl,
                        nix::ActivityType type, const std::string &text,
-                       const Fields &fields, nix::ActivityId parent) override {
+                       std::span<const nix::Logger::Field> fields,
+                       nix::ActivityId parent) noexcept override {
         inner->startActivity(act, lvl, type, text, fields, parent);
     }
-    void stopActivity(nix::ActivityId act) override {
+    void stopActivity(nix::ActivityId act) noexcept override {
         inner->stopActivity(act);
     }
     void result(nix::ActivityId act, nix::ResultType type,
-                const Fields &fields) override {
+                std::span<const nix::Logger::Field> fields) noexcept override {
         inner->result(act, type, fields);
     }
     void writeToStdout(std::string_view data) override {

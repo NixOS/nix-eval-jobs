@@ -3,16 +3,16 @@
     "nix": {
       "flake": false,
       "locked": {
-        "lastModified": 1795897434,
-        "narHash": "sha256-/SlT0bTKRFWuN5vfAz/UKveD7hwjgB1+LCDJ/0MG090=",
+        "lastModified": 1796239956,
+        "narHash": "sha256-F3iw2qjwiVQk9JcaFZwaTPUtzEIt5NGiB6d6DZYc1C0=",
         "owner": "NixOS",
         "repo": "nix",
-        "rev": "324d85d6b83a328d3a4dcb4c9e4cf5d989c5f18f",
+        "rev": "e8a3241544055fc93e66fb5750b05b60bf42a1b6",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "2.35-maintenance",
+        "ref": "2.36-maintenance",
         "repo": "nix",
         "type": "github"
       }
