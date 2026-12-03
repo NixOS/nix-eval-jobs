@@ -3,27 +3,27 @@
     "nix": {
       "flake": false,
       "locked": {
-        "lastModified": 1789275486,
-        "narHash": "sha256-EI9fkyw+PmuGCshQfVyn3+ttkrvl4Gh3Xse9PF+AuLY=",
+        "lastModified": 1796239956,
+        "narHash": "sha256-F3iw2qjwiVQk9JcaFZwaTPUtzEIt5NGiB6d6DZYc1C0=",
         "owner": "NixOS",
         "repo": "nix",
-        "rev": "88c2bcc16964d092d5ae1ba3f1e8b53dea497556",
+        "rev": "e8a3241544055fc93e66fb5750b05b60bf42a1b6",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "2.35-maintenance",
+        "ref": "2.36-maintenance",
         "repo": "nix",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1789264731,
-        "narHash": "sha256-iR1Jj6svMpvLxPWA40qp+WUpg3MStLXJy5TZrP2cPes=",
-        "rev": "02f5696b0e6097e589076d886b317b83ff0437d7",
+        "lastModified": 1796090349,
+        "narHash": "sha256-Nk+eBvdls+yiU9jMbA5oNgWcqnMhd3heBx+e1hha4UI=",
+        "rev": "478c8314389ef60a6286b825d8ab363ab62f73bd",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1072974.02f5696b0e60/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1133810.478c8314389e/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -44,11 +44,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1786901030,
-        "narHash": "sha256-WSFCsDSE5ffgD2MqzkM2CYjeFiKhRF/dJUN8uedb6YE=",
+        "lastModified": 1795894162,
+        "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "27b3b12a8e6375f28ebe122f07d230ca5459bbfa",
+        "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
         "type": "github"
       },
       "original": {

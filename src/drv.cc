@@ -7,6 +7,7 @@
 #include <nix/store/globals.hh>
 #include <nix/expr/value-to-json.hh>
 #include <nix/store/derivations.hh>
+#include <nix/store/derivation/full-inputs.hh>
 #include <nix/store/derivation-options.hh>
 #include <nix/expr/get-drvs.hh>
 #include <nix/store/derived-path-map.hh>
@@ -97,7 +98,8 @@ auto queryMeta(nix::PackageInfo &packageInfo, nix::EvalState &state)
 auto queryInputDrvs(const nix::Derivation &drv)
     -> std::map<nix::StorePath, std::set<std::string>> {
     std::map<nix::StorePath, std::set<std::string>> drvs;
-    for (const auto &[inputDrvPath, inputNode] : drv.inputDrvs.map) {
+    for (const auto &[inputDrvPath, inputNode] :
+         nix::derivation::FullInputs::fromSet(drv.inputs).drvs.map) {
         std::set<std::string> inputDrvOutputs;
         for (const auto &outputName : inputNode.value) {
             inputDrvOutputs.insert(outputName);
