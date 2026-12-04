@@ -518,9 +518,14 @@ auto makeCacheStatusResolver(const MyArgs &args, nix::Sync<JobMap> &jobs)
     if (!args.checkCacheStatus) {
         return std::nullopt;
     }
+    // Like the worker: reuse the same Store object unless a distinct
+    // --eval-store is given; opening the local store twice crashed (#480).
+    auto store = nix_eval_jobs::openStore();
+    auto evalStore =
+        args.evalStoreUrl ? nix_eval_jobs::openStore(args.evalStoreUrl) : store;
     return std::optional<CacheStatusResolver>(
-        std::in_place, nix_eval_jobs::openStore(args.evalStoreUrl),
-        nix_eval_jobs::openStore(), [&jobs](const Response &response) -> void {
+        std::in_place, evalStore, store,
+        [&jobs](const Response &response) -> void {
             emitResponse(jobs, response);
         });
 }
