@@ -16,4 +16,11 @@ openStore(std::optional<nix::StoreReference> storeRef = std::nullopt)
     return storeRef ? nix::openStore(std::move(*storeRef)) : nix::openStore();
 }
 
+// Like nix::EvalCommand: reuse the same Store object unless a distinct
+// --eval-store is given; opening the local store twice crashed (#480).
+inline auto openEvalStore(std::optional<nix::StoreReference> storeRef,
+                          nix::ref<nix::Store> store) -> nix::ref<nix::Store> {
+    return storeRef ? nix::openStore(std::move(*storeRef)) : store;
+}
+
 } // namespace nix_eval_jobs

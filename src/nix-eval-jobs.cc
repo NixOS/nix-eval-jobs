@@ -523,9 +523,10 @@ auto makeCacheStatusResolver(const MyArgs &args, nix::Sync<JobMap> &jobs)
     if (!args.checkCacheStatus) {
         return std::nullopt;
     }
+    auto store = nix::openStore();
     return std::optional<CacheStatusResolver>(
-        std::in_place, nix_eval_jobs::openStore(args.evalStoreUrl),
-        nix_eval_jobs::openStore(), [&jobs](const Response &response) -> void {
+        std::in_place, nix_eval_jobs::openEvalStore(args.evalStoreUrl, store),
+        store, [&jobs](const Response &response) -> void {
             emitResponse(jobs, response);
         });
 }
