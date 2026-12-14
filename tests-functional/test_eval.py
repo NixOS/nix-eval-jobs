@@ -96,6 +96,17 @@ def test_query_cache_status() -> None:
         assert "neededSubstitutes" in result
 
 
+def test_shallow_cache_status() -> None:
+    results = common_test(
+        ["--flake", ".#hydraJobs", "--check-cache-status", "--shallow-cache-status"]
+    )
+    not_built = [r for r in results if r["cacheStatus"] == "notBuilt"]
+    assert not_built
+    for result in not_built:
+        assert result["neededBuilds"] == []
+        assert result["neededSubstitutes"] == []
+
+
 def test_expression() -> None:
     results = common_test(["ci.nix"])
     for result in results:

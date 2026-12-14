@@ -137,6 +137,14 @@ MyArgs::MyArgs() : MixCommonArgs("nix-eval-jobs") {
     });
 
     addFlag({
+        .longName = "shallow-cache-status",
+        .description =
+            "With --check-cache-status, only check the derivation's own "
+            "outputs and leave neededBuilds/neededSubstitutes empty.",
+        .handler = {&shallowCacheStatus, true},
+    });
+
+    addFlag({
         .longName = "show-input-drvs",
         .description =
             "Show input derivations in the output for each derivation. "
