@@ -420,8 +420,7 @@ auto processJobRequest(Evaluator &evaluator, LineReader &fromReader,
 
 auto prefetchFlake(MyArgs &args) -> std::optional<std::string> {
     auto store = nix::openStore();
-    auto evalStore =
-        args.evalStoreUrl ? nix_eval_jobs::openStore(args.evalStoreUrl) : store;
+    auto evalStore = nix_eval_jobs::openEvalStore(args.evalStoreUrl, store);
     auto state = nix::make_ref<nix::EvalState>(
         args.lookupPath, evalStore, nix::fetchSettings, nix::evalSettings,
         store.get_ptr());
@@ -454,11 +453,8 @@ void worker(
     auto config = nlohmann::json::parse(*configLine);
     args.lockedFlakeAttrs = config.value("lockedFlake", "");
 
-    // Like nix::EvalCommand: reuse the same Store object unless a distinct
-    // --eval-store is given; opening the local store twice crashed (#480).
     auto store = nix::openStore();
-    auto evalStore =
-        args.evalStoreUrl ? nix_eval_jobs::openStore(args.evalStoreUrl) : store;
+    auto evalStore = nix_eval_jobs::openEvalStore(args.evalStoreUrl, store);
     auto state = nix::make_ref<nix::EvalState>(
         args.lookupPath, evalStore, nix::fetchSettings, nix::evalSettings,
         store.get_ptr());
