@@ -32,10 +32,14 @@ fi
 nix_version=$(nix eval --raw .#default.passthru.nixComponents.nix-cli.version)
 nix_major_minor=$(echo "$nix_version" | cut -d. -f1-2)
 current_version=$(<.version)
-if [[ ${current_version%.*} == "$nix_major_minor" ]]; then
-  default_revision=$((${current_version##*.} + 1))
-else
+current_revision=${current_version##*.}
+if [[ ${current_version%.*} != "$nix_major_minor" ]]; then
   default_revision=0
+elif git ls-remote --exit-code --tags origin "refs/tags/v${current_version}" >/dev/null; then
+  default_revision=$((current_revision + 1))
+else
+  # A Nix bump already reset .version without releasing it.
+  default_revision=$current_revision
 fi
 revision="${1:-$default_revision}"
 if [[ ! $revision =~ ^[0-9]+$ ]]; then
@@ -53,27 +57,29 @@ fi
 
 echo "Releasing ${version}"
 
-echo "$version" >.version
-git add .version
-git branch -D "release-${version}" 2>/dev/null || true
-git checkout -b "release-${version}"
-git commit -m "release ${version}"
-git push --force origin "release-${version}"
-pr_url=$(gh pr create \
-  --repo "$repo" \
-  --base main \
-  --head "release-${version}" \
-  --title "Release ${version}" \
-  --body "Release ${version} of nix-eval-jobs")
-gh pr merge --repo "$repo" "$pr_url" --auto --merge
-git checkout main
+if [[ $version != "$current_version" ]]; then
+  echo "$version" >.version
+  git add .version
+  git branch -D "release-${version}" 2>/dev/null || true
+  git checkout -b "release-${version}"
+  git commit -m "release ${version}"
+  git push --force origin "release-${version}"
+  pr_url=$(gh pr create \
+    --repo "$repo" \
+    --base main \
+    --head "release-${version}" \
+    --title "Release ${version}" \
+    --body "Release ${version} of nix-eval-jobs")
+  gh pr merge --repo "$repo" "$pr_url" --auto --merge
+  git checkout main
 
-while [[ "$(gh pr view --repo "$repo" "$pr_url" --json state -q .state)" != "MERGED" ]]; do
-  echo "Waiting for PR to be merged..."
-  sleep 10
-done
+  while [[ "$(gh pr view --repo "$repo" "$pr_url" --json state -q .state)" != "MERGED" ]]; do
+    echo "Waiting for PR to be merged..."
+    sleep 10
+  done
 
-git pull "git@github.com:${repo}" main
+  git pull "git@github.com:${repo}" main
+fi
 git tag "${tag}"
 git push origin "refs/tags/${tag}"
 gh release create --repo "$repo" "${tag}" --title "${tag}" --generate-notes
