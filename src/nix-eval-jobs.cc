@@ -424,6 +424,11 @@ class Scheduler {
             if (line == MSG_NEXT) {
                 workers[idx].phase = Phase::Idle;
             } else if (line == MSG_RESTART) {
+                nix::logger->log(
+                    nix::lvlDebug,
+                    nix::fmt("resetting evaluation worker %d after exceeding "
+                             "the memory limit (--max-memory-size=%d MiB)",
+                             workers[idx].proc->pid(), myArgs.maxMemorySize));
                 resetWorker(idx);
             } else {
                 auto json = nlohmann::json::parse(line, nullptr, false);

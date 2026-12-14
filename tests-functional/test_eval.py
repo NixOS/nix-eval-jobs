@@ -934,6 +934,7 @@ def test_worker_restart_on_last_job_exits_cleanly() -> None:
                 tempdir,
                 "--workers",
                 "1",
+                "--debug",
                 "--max-memory-size",
                 "1",
                 *COMMON_FLAGS,
@@ -946,6 +947,7 @@ def test_worker_restart_on_last_job_exits_cleanly() -> None:
         results = [json.loads(r) for r in res.stdout.split("\n") if r]
         assert len(results) == 4
         assert res.returncode == 0, res.stderr
+        assert "resetting evaluation worker" in res.stderr
 
 
 def test_fetchers_survive_worker_restart(tmp_path: Path) -> None:
