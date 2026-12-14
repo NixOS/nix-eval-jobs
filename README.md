@@ -182,7 +182,7 @@ over many small ones.
 
 ## Making a release
 
-Versions follow `<nix major.minor>.<revision>`. From an up-to-date `main` run
-`./dev/create-release.sh` (or `./dev/create-release.sh 0` after bumping Nix). It
-bumps `revision` in `default.nix`, merges it via PR, tags and publishes the
-GitHub release.
+Versions follow `<nix major.minor>.<revision>` and live in `.version`, which
+both Nix and Meson read. From an up-to-date `main` run
+`./dev/create-release.sh`. It bumps the revision (or resets it to 0 after a Nix
+bump), merges it via PR, tags and publishes the GitHub release.

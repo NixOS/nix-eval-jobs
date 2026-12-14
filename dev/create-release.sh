@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Usage: dev/create-release.sh [revision]
 #
-# The version is "<nix major.minor>.<revision>" (see default.nix). Without an
-# argument the revision is incremented by one; pass an explicit revision (e.g. 0)
-# after bumping to a new Nix major.minor.
+# The version in .version is "<nix major.minor>.<revision>". Without an
+# argument the revision is incremented by one, or reset to 0 after a Nix
+# major.minor bump.
 
 set -euo pipefail
 
@@ -29,30 +29,32 @@ if [[ -n $unpushed_commits ]]; then
   exit 1
 fi
 
-current_revision=$(sed -n 's/^  revision = "\([0-9]\+\)";$/\1/p' default.nix)
-if [[ -z $current_revision ]]; then
-  echo "could not find revision in default.nix" >&2
-  exit 1
+nix_version=$(nix eval --raw .#default.passthru.nixComponents.nix-cli.version)
+nix_major_minor=$(echo "$nix_version" | cut -d. -f1-2)
+current_version=$(<.version)
+if [[ ${current_version%.*} == "$nix_major_minor" ]]; then
+  default_revision=$((${current_version##*.} + 1))
+else
+  default_revision=0
 fi
-revision="${1:-$((current_revision + 1))}"
+revision="${1:-$default_revision}"
 if [[ ! $revision =~ ^[0-9]+$ ]]; then
   echo "revision must be a number, got: ${revision}" >&2
   exit 1
 fi
 
-sed -i -e "s!^  revision = \".*\";\$!  revision = \"${revision}\";!" default.nix
-version=$(nix eval --raw .#default.version)
+version="${nix_major_minor}.${revision}"
 tag="v${version}"
 
 if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null; then
   echo "Tag ${tag} already exists, exiting" >&2
-  git checkout -- default.nix
   exit 1
 fi
 
 echo "Releasing ${version}"
 
-git add default.nix
+echo "$version" >.version
+git add .version
 git branch -D "release-${version}" 2>/dev/null || true
 git checkout -b "release-${version}"
 git commit -m "release ${version}"

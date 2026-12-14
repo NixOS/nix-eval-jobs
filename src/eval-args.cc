@@ -47,6 +47,15 @@ auto parsePositive(std::string_view flag, const std::string &str) -> T {
 
 MyArgs::MyArgs() : MixCommonArgs("nix-eval-jobs") {
     addFlag({
+        .longName = "version",
+        .description = "show version information",
+        .handler = {[]() -> void {
+            getCoutLock().lock() << "nix-eval-jobs " NIX_EVAL_JOBS_VERSION "\n";
+            ::exit(0); // NOLINT(concurrency-mt-unsafe)
+        }},
+    });
+
+    addFlag({
         .longName = "help",
         .description = "show usage information",
         .handler = {[&]() -> void {

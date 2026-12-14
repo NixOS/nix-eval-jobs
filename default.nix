@@ -7,14 +7,18 @@
 
 let
   boost = (nixComponents.callPackage ({ boost }: boost) { });
-  revision = "0";
+  version = lib.fileContents ./.version;
+  nixVersion = lib.versions.majorMinor nixComponents.nix-cli.version;
 in
+assert lib.assertMsg (lib.versions.majorMinor version == nixVersion)
+  "nix-eval-jobs ${version} must be built against Nix ${lib.versions.majorMinor version}, got ${nixVersion}";
 stdenv.mkDerivation {
   pname = "nix-eval-jobs";
-  version = "${lib.versions.majorMinor nixComponents.nix-cli.version}.${revision}";
+  inherit version;
   src = lib.fileset.toSource {
     fileset = lib.fileset.unions [
       ./.clang-tidy
+      ./.version
       ./meson.build
       ./src/meson.build
       ./tests-unit/meson.build

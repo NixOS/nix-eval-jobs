@@ -1,7 +1,8 @@
 project(
   'nix-eval-jobs',
   'cpp',
-  version: '0.1.6',
+  version: files('.version'),
+  meson_version: '>=1.1',
   license: 'GPL-3.0',
   default_options: [
     'cpp_std=c++20',
@@ -16,6 +17,10 @@ cpp = meson.get_compiler('cpp')
 # lambda types with no linkage; harmless, but GCC warns about it.
 add_project_arguments(
   cpp.get_supported_arguments('-Wno-subobject-linkage'),
+  language: 'cpp',
+)
+add_project_arguments(
+  '-DNIX_EVAL_JOBS_VERSION="@0@"'.format(meson.project_version()),
   language: 'cpp',
 )
 
