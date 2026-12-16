@@ -137,6 +137,20 @@ def run_plain(expr: str, *extra: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def test_ca_output_errors() -> None:
+    res = run_plain(
+        "ca-outputs.nix", "--no-instantiate", "--extra-experimental-features", "ca-derivations"
+    )
+    assert res.returncode == 0, res.stderr
+    results = {r["attr"]: r for r in map(json.loads, res.stdout.splitlines())}
+    assert results["single"]["outputs"] == {"out": None}
+    assert results["contentAddressed"]["outputs"] == {"out": None, "dev": None}
+    assert results["regular"]["outputs"]["out"].endswith("-outputs")
+    assert results["regular"]["outputs"]["dev"].endswith("-outputs-dev")
+    assert "broken CA output" in results["brokenCA"]["error"]
+    assert "broken dev output" in results["broken"]["error"]
+
+
 def test_odd_attribute_names_and_cycles() -> None:
     res = run_plain("odd-names.nix")
     assert res.returncode == 0, res.stderr
