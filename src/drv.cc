@@ -7,6 +7,8 @@
 #include <nix/store/globals.hh>
 #include <nix/expr/value-to-json.hh>
 #include <nix/store/derivations.hh>
+#include <nix/store/downstream-placeholder.hh>
+#include <nix/expr/attr-set.hh>
 #include <nix/store/derivation/full-inputs.hh>
 #include <nix/store/derivation-options.hh>
 #include <nix/expr/get-drvs.hh>
@@ -40,25 +42,49 @@
 
 namespace {
 
+auto isCaPlaceholder(nix::EvalState &state, const nix::Bindings &attrs,
+                     const nix::StorePath &drvPath, const std::string &name)
+    -> bool {
+    // A single implicit output has its outPath on the derivation itself.
+    const auto *output = &attrs;
+    if (attrs.get(nix::EvalState::s.outputs)) {
+        const auto *attr = state.getAttr(state.symbols.create(name), &attrs,
+                                         "while checking a CA output");
+        state.forceAttrs(*attr->value, attr->pos, "while checking a CA output");
+        output = attr->value->attrs();
+    }
+    const auto *path = state.getAttr(nix::EvalState::s.outPath, output,
+                                     "while checking a CA output path");
+    return state.forceString(*path->value, path->pos,
+                             "while checking a CA output path") ==
+           nix::DownstreamPlaceholder::unknownCaOutput(drvPath, name).render();
+}
+
 auto queryOutputs(nix::PackageInfo &packageInfo, nix::EvalState &state,
-                  const std::string &attrPath)
+                  const std::string &attrPath, const nix::Bindings &attrs)
     -> std::map<std::string, std::optional<nix::StorePath>> {
     std::map<std::string, std::optional<nix::StorePath>> outputs;
 
     try {
         nix::PackageInfo::Outputs outputsQueried;
 
-        // CA derivations do not have static output paths, so we have to
-        // fallback if we encounter an error
         try {
             outputsQueried = packageInfo.queryOutputs(true);
-        } catch (const nix::Error &e) {
-            // Handle CA derivation errors
+        } catch (const nix::EvalError &) {
             if (!nix::experimentalFeatureSettings.isEnabled(
                     nix::Xp::CaDerivations)) {
                 throw;
             }
-            outputsQueried = packageInfo.queryOutputs(false);
+            // queryOutputs can cache a prefix before it throws. Get all names
+            // from a fresh PackageInfo and only accept genuine CA placeholders.
+            outputsQueried =
+                nix::PackageInfo(state, attrPath, &attrs).queryOutputs(false);
+            for (const auto &[name, _] : outputsQueried) {
+                if (!isCaPlaceholder(state, attrs, packageInfo.requireDrvPath(),
+                                     name)) {
+                    throw;
+                }
+            }
         }
         for (auto &[outputName, optOutputPath] : outputsQueried) {
             outputs[outputName] = optOutputPath;
@@ -113,7 +139,8 @@ auto queryInputDrvs(const nix::Derivation &drv)
 
 /* The fields of a derivation that are printed in json form */
 auto Drv::fromPackageInfo(std::string &attrPath, nix::EvalState &state,
-                          nix::PackageInfo &packageInfo, MyArgs &args,
+                          nix::PackageInfo &packageInfo,
+                          const nix::Bindings &attrs, MyArgs &args,
                           Constituents constituents) -> Drv {
     auto store = state.store;
 
@@ -122,7 +149,7 @@ auto Drv::fromPackageInfo(std::string &attrPath, nix::EvalState &state,
         .storeDir = store->storeDir,
         .system = {},
         .drvPath = packageInfo.requireDrvPath(),
-        .outputs = queryOutputs(packageInfo, state, attrPath),
+        .outputs = queryOutputs(packageInfo, state, attrPath, attrs),
         .neededBuilds = {},
         .neededSubstitutes = {},
         .unknownPaths = {},

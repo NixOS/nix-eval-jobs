@@ -263,8 +263,9 @@ auto processDerivation(nix::EvalState &state, nix::Value *value,
         extraValue = applyExprToValue(state, value, args.applyExpr);
     }
 
-    auto drv = Drv::fromPackageInfo(attrPathS, state, *packageInfo, args,
-                                    std::move(constituents));
+    auto drv =
+        Drv::fromPackageInfo(attrPathS, state, *packageInfo, *value->attrs(),
+                             args, std::move(constituents));
     registerGCRoot(state, drv, args);
 
     return Response::Job{std::move(drv), std::move(extraValue)};

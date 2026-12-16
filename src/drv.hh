@@ -20,6 +20,7 @@
 #include "eval-args.hh"
 
 namespace nix {
+class Bindings;
 class EvalState;
 struct PackageInfo;
 } // namespace nix
@@ -37,7 +38,8 @@ struct Constituents {
  */
 struct Drv {
     static Drv fromPackageInfo(std::string &attrPath, nix::EvalState &state,
-                               nix::PackageInfo &packageInfo, MyArgs &args,
+                               nix::PackageInfo &packageInfo,
+                               const nix::Bindings &attrs, MyArgs &args,
                                Constituents constituents = {});
 
     std::string name;
